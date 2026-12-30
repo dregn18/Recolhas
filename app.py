@@ -182,7 +182,8 @@ with st.sidebar:
             st.cache_data.clear()
             st.rerun()
 
-# Modo híbrido: ZIP carregado > dados locais automáticos > ecrã inicial de upload
+# Modo híbrido: ZIP carregado > dados locais automáticos > recolhas_upload.zip no repositório > ecrã inicial de upload
+bundled_zip = local_root / "recolhas_upload.zip"
 ds: RecolhaDataset | None = None
 data_source_label = ""
 
@@ -198,6 +199,16 @@ if uploaded_zips:
 elif local_available:
     ds = load_cached_local_dataset(str(local_root), st.session_state["cache_buster"])
     data_source_label = "dados locais carregados"
+elif bundled_zip.is_file():
+    raw_bundled = bundled_zip.read_bytes()
+    zip_blobs = [(bundled_zip.name, raw_bundled)]
+    sig = _compute_zip_signature(zip_blobs)
+    try:
+        ds = load_cached_zip_dataset(zip_blobs, sig, st.session_state["cache_buster"])
+        data_source_label = "base de dados integrada"
+    except Exception as exc:
+        st.error(f"Não foi possível processar recolhas_upload.zip: {exc}")
+        st.stop()
 
 if ds is None:
     st.title("Análise de Recolhas")

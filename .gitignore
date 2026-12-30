@@ -1,7 +1,7 @@
 # Pastas de dados brutos (nao enviar para o GitHub)
 202*/
 *.zip
-recolhas_upload.zip
+!recolhas_upload.zip
 
 # Python / ambiente
 __pycache__/
